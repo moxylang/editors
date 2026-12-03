@@ -1,0 +1,36 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  vsix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Tag matches the extension's version
+        run: |
+          want="v$(jq -r .version vscode/package.json)"
+          [ "$want" = "$GITHUB_REF_NAME" ] || { echo "tag $GITHUB_REF_NAME, package.json says $want"; exit 1; }
+
+      - name: Test and package
+        working-directory: vscode
+        run: |
+          bun install --frozen-lockfile
+          bun run test
+          bun run package
+
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            --title "Moxy editor support $GITHUB_REF_NAME" \
+            --generate-notes \
+            vscode/*.vsix

@@ -5,10 +5,12 @@
   "version": "0.1.0",
   "publisher": "moxylang",
   "license": "MIT",
-  "repository": { "type": "git", "url": "https://github.com/moxylang/moxy" },
+  "repository": { "type": "git", "url": "https://github.com/moxylang/editors.git", "directory": "vscode" },
+  "homepage": "https://github.com/moxylang/editors/tree/main/vscode#readme",
+  "bugs": { "url": "https://github.com/moxylang/editors/issues" },
   "engines": { "vscode": "^1.82.0" },
   "categories": ["Programming Languages"],
-  "keywords": ["moxy", "mxy"],
+  "keywords": ["moxy", "mxy", "c", "lsp"],
   "main": "./out/extension.js",
   "activationEvents": ["onLanguage:moxy"],
   "contributes": {
@@ -63,7 +65,7 @@
     "build": "bun build src/extension.ts --outfile out/extension.js --target node --format cjs --external vscode",
     "check": "tsc --noEmit",
     "test": "bun test/grammar.test.ts",
-    "package": "bun run build && vsce package --no-dependencies"
+    "package": "cp ../LICENSE LICENSE && bun run build && vsce package --no-dependencies"
   },
   "dependencies": {
     "vscode-languageclient": "9.0.1"

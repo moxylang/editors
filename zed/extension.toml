@@ -1,7 +1,19 @@
 id = "moxy"
 name = "Moxy"
-version = "0.0.2"
+version = "0.1.0"
 schema_version = 1
-description = "Moxy language support for Zed"
-repository = "https://github.com/moxylang/moxy"
-authors = ["Wess Cope"]
+authors = ["Wess Cope <opensource@wess.io>"]
+description = "Moxy language support: highlighting on the C grammar and the moxylsp language server"
+repository = "https://github.com/moxylang/editors"
+
+[language_servers.moxylsp]
+name = "moxylsp"
+languages = ["Moxy"]
+
+[language_servers.moxylsp.language_ids]
+"Moxy" = "moxy"
+
+# Moxy is a superset of C, so it parses with the C grammar (tree-sitter-c v0.24.1)
+[grammars.c]
+repository = "https://github.com/tree-sitter/tree-sitter-c"
+commit = "7fa1be1b694b6e763686793d97da01f36a0e5c12"

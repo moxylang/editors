@@ -36,7 +36,7 @@ async function start(context: vscode.ExtensionContext) {
     client = undefined;
     const open = "Open Settings";
     const pick = await vscode.window.showErrorMessage(
-      `Could not start the Moxy language server (${settings().server}): ${err}. Install it with: make -C tools/moxylsp && cp tools/moxylsp/moxylsp ~/.local/bin/`,
+      `Could not start the Moxy language server (${settings().server}): ${err}. moxylsp ships with moxy (the release archive, Homebrew or make install); put it on your PATH or set moxy.server.path.`,
       open,
     );
     if (pick === open) vscode.commands.executeCommand("workbench.action.openSettings", "moxy.server.path");

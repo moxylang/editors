@@ -1,17 +1,18 @@
-[language]
 name = "Moxy"
 grammar = "c"
 path_suffixes = ["mxy", "mxys"]
+first_line_pattern = "^#!.*\\bmoxy\\b"
 line_comments = ["// "]
-block_comment = ["/* ", " */"]
+block_comment = { start = "/*", prefix = "", end = "*/", tab_size = 1 }
 autoclose_before = ";:.,=}])> \n\t"
 brackets = [
   { start = "{", end = "}", close = true, newline = true },
   { start = "[", end = "]", close = true, newline = false },
   { start = "(", end = ")", close = true, newline = false },
   { start = "\"", end = "\"", close = true, newline = false, not_in = ["string"] },
-  { start = "'", end = "'", close = true, newline = false, not_in = ["string"] },
+  { start = "'", end = "'", close = true, newline = false, not_in = ["string", "comment"] },
+  { start = "/*", end = " */", close = true, newline = false, not_in = ["string", "comment"] },
 ]
 word_characters = ["_"]
-tab_size = 2
+tab_size = 4
 language_servers = ["moxylsp"]

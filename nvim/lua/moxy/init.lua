@@ -46,6 +46,10 @@ end
 function M.setup(opts)
   local server, o = M.config(opts)
 
+  -- ftdetect/ only runs for plugins on the runtimepath at startup; a plugin manager
+  -- that adds this directory later still gets .mxy files detected
+  vim.filetype.add({ extension = { mxy = "moxy", mxys = "moxy" } })
+
   -- Neovim 0.11+: the built-in client
   if vim.lsp and vim.lsp.config and vim.lsp.enable then
     server.root_dir = server.root_dir or root_dir(o.root_markers)
@@ -71,7 +75,7 @@ function M.setup(opts)
         root_dir = util.root_pattern(unpack(o.root_markers)),
         single_file_support = true,
       },
-      docs = { description = "moxylsp, the Moxy language server (https://github.com/moxylang/moxy)" },
+      docs = { description = "moxylsp, the Moxy language server (https://github.com/moxylang/editors)" },
     }
   end
   lspconfig.moxylsp.setup(server)

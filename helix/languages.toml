@@ -1,0 +1,18 @@
+# Moxy for Helix: add this to ~/.config/helix/languages.toml and copy queries/moxy
+# to ~/.config/helix/runtime/queries/moxy. Moxy parses with Helix's C grammar.
+
+[[language]]
+name = "moxy"
+scope = "source.moxy"
+file-types = ["mxy", "mxys"]
+shebangs = ["moxy"]
+roots = ["moxy.yaml"]
+comment-token = "//"
+block-comment-tokens = { start = "/*", end = "*/" }
+indent = { tab-width = 4, unit = "    " }
+language-servers = ["moxylsp"]
+grammar = "c"
+
+[language-server.moxylsp]
+command = "moxylsp"
+# environment = { MOXY_PATH = "/path/to/moxy" }   # the compiler it runs; default: moxy on PATH

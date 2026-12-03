@@ -63,5 +63,12 @@ check(server.cmd[1] == "moxylsp", "server command")
 check(server.cmd_env.MOXY_PATH == "/opt/moxy", "compiler passed via MOXY_PATH")
 check(server.filetypes[1] == "moxy", "server filetypes")
 
+-- setup registers the filetypes itself, for plugin managers that add nvim/ late
+require("moxy").setup()
+check(vim.filetype.match({ filename = "late.mxys" }) == "moxy", "setup registers .mxys")
+if vim.lsp.config then
+  check(vim.lsp.config.moxylsp ~= nil, "setup registers moxylsp with vim.lsp.config")
+end
+
 print(failures == 0 and "nvim checks passed" or (failures .. " nvim checks failed"))
 vim.cmd(failures == 0 and "qa!" or "cq!")

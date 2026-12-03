@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  vscode:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: vscode
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - name: Grammar tests
+        run: bun run test
+      - name: Type-check
+        run: bun run check
+      - name: Package
+        run: bun run package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vsix
+          path: vscode/*.vsix
+
+  nvim:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: rhysd/action-setup-vim@v1
+        with:
+          neovim: true
+          version: stable
+      - name: Headless tests
+        run: nvim --headless -u NONE -l nvim/test/run.lua
+
+  zed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the extension for WebAssembly
+        working-directory: zed
+        run: |
+          rustup target add wasm32-wasip2
+          cargo build --release --target wasm32-wasip2
+
+  # every Tree-sitter query must compile against the C grammar; one unknown node
+  # type turns all of a file's highlighting off in the editor
+  queries:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile the Zed and Helix queries
+        working-directory: test/querycheck
+        run: cargo run --release -- ../../zed/languages/moxy/*.scm ../../helix/queries/moxy/*.scm
+
+  emacs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Emacs
+        run: sudo apt-get update && sudo apt-get install -y emacs-nox
+      - name: Byte-compile without warnings
+        run: |
+          emacs --batch -L emacs --eval '(setq byte-compile-error-on-warn t)' \
+            -f batch-byte-compile emacs/moxy-mode.el
+          rm -f emacs/moxy-mode.elc
+      - name: Batch checks
+        run: emacs --batch -L emacs -l emacs/test/run.el
+
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - name: JSON
+        run: |
+          find . -name '*.json' -not -path '*/node_modules/*' -print0 \
+            | xargs -0 -n1 sh -c 'python3 -m json.tool "$0" > /dev/null && echo "ok $0"'
+      - name: TOML
+        run: |
+          for f in $(find . -name '*.toml'); do
+            python3 -c 'import sys, tomllib; tomllib.load(open(sys.argv[1], "rb"))' "$f" && echo "ok $f" || exit 1
+          done
+      - name: Sublime grammar is generated from the VS Code one
+        run: bun sublime/generate.ts --check
+      - name: Plists
+        run: |
+          for f in sublime/*.tmLanguage sublime/*.tmPreferences; do
+            python3 -c 'import plistlib, sys; plistlib.load(open(sys.argv[1], "rb"))' "$f" && echo "ok $f" || exit 1
+          done

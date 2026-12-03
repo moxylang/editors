@@ -1,0 +1,10 @@
+[package]
+name = "querycheck"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# the C grammar Zed 1.x builds in (zed/extension.toml pins the same release)
+[dependencies]
+tree-sitter = "0.25"
+tree-sitter-c = "=0.24.1"

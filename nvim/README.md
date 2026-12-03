@@ -1,6 +1,6 @@
 # Moxy for Neovim
 
-Filetype detection, a Vim syntax file (no Tree-sitter needed) and `moxylsp` setup for `.mxy` files.
+Filetype detection, a Vim syntax file (no Tree-sitter needed) and `moxylsp` setup for `.mxy` and `.mxys` files.
 
 - `ftdetect/` sets the filetype for `*.mxy` and `*.mxys`; `ftplugin/` sets comments and indentation.
 - `syntax/moxy.vim` highlights C plus Moxy keywords, `Result` / `Ok` / `Err`, `Type::Variant`, `=>`, and string interpolation. Code inside `\(...)` is highlighted as code.
@@ -8,37 +8,56 @@ Filetype detection, a Vim syntax file (no Tree-sitter needed) and `moxylsp` setu
 
 ## Install
 
-Build the compiler and the server and put them on your `PATH` (see the main README):
+Put `moxy` and `moxylsp` on your `PATH`. `moxylsp` ships with the compiler: the release archives, `install.sh`, Homebrew and `make install` all install it beside `moxy` (see [github.com/moxylang/moxy](https://github.com/moxylang/moxy#install)).
 
-```sh
-make
-make -C tools/moxylsp
-cp build/moxy tools/moxylsp/moxylsp ~/.local/bin/
-```
+The plugin is the `nvim/` directory of [moxylang/editors](https://github.com/moxylang/editors), so the plugin manager has to add that subdirectory to the runtime path.
 
-Then add this directory to your runtime path. With lazy.nvim:
+lazy.nvim:
 
 ```lua
 {
-  dir = "/path/to/moxy/tools/editors/nvim",
-  ft = "moxy",
-  config = function()
+  "moxylang/editors",
+  lazy = false,
+  config = function(plugin)
+    vim.opt.rtp:append(plugin.dir .. "/nvim")
     require("moxy").setup()
   end,
 }
 ```
 
-With a native package:
+packer.nvim:
+
+```lua
+use({
+  "moxylang/editors",
+  rtp = "nvim",
+  config = function()
+    require("moxy").setup()
+  end,
+})
+```
+
+vim-plug:
+
+```vim
+Plug 'moxylang/editors', { 'rtp': 'nvim' }
+" then, in Lua: require("moxy").setup()
+```
+
+A local checkout, as a native package:
 
 ```sh
+git clone https://github.com/moxylang/editors.git ~/src/moxyeditors
 mkdir -p ~/.local/share/nvim/site/pack/moxy/start
-ln -s /path/to/moxy/tools/editors/nvim ~/.local/share/nvim/site/pack/moxy/start/moxy
+ln -s ~/src/moxyeditors/nvim ~/.local/share/nvim/site/pack/moxy/start/moxy
 ```
 
 ```lua
 -- init.lua
 require("moxy").setup()
 ```
+
+`setup()` also registers the `.mxy` and `.mxys` filetypes, so detection works however late the directory joins the runtime path.
 
 ## Options
 

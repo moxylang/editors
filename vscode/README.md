@@ -1,6 +1,6 @@
 # Moxy for VS Code
 
-Syntax highlighting for `.mxy` and `.mxys` files and a client for the `moxylsp` language server.
+Syntax highlighting for `.mxy` and `.mxys` files and a client for `moxylsp`, the Moxy language server.
 
 - TextMate grammar: C plus Moxy keywords (`match`, `defer`, `await`, `weak`, `ref struct`, `impl`, ...), `Result` / `Ok` / `Err`, `Type::Variant`, `=>` arms and lambdas, and string interpolation. Code inside `\(...)` is highlighted as code.
 - Language configuration: comments, brackets, auto-closing pairs, indentation, `#if` folding.
@@ -8,27 +8,11 @@ Syntax highlighting for `.mxy` and `.mxys` files and a client for the `moxylsp` 
 
 ## Install
 
-You need three things: the `moxy` compiler, the `moxylsp` server, and this extension.
+You need the `moxy` compiler and the `moxylsp` server on your `PATH`, and this extension.
 
-1. Build the compiler and the server from a checkout of the repository, and put both on your `PATH`:
+1. `moxylsp` ships with the compiler: the release archives, the Linux packages, `install.sh`, Homebrew (`brew install moxy`) and `make install` all put it beside `moxy`. See [github.com/moxylang/moxy](https://github.com/moxylang/moxy#install).
 
-   ```sh
-   make
-   make -C tools/moxylsp
-   cp build/moxy tools/moxylsp/moxylsp ~/.local/bin/
-   ```
-
-2. Build and package the extension (needs [Bun](https://bun.sh)):
-
-   ```sh
-   cd tools/editors/vscode
-   bun install
-   bun run package            # runs the build, then: vsce package --no-dependencies
-   ```
-
-   This writes `moxy-<version>.vsix`.
-
-3. Install it:
+2. Install the extension from the `.vsix` attached to each [release of this repository](https://github.com/moxylang/editors/releases):
 
    ```sh
    code --install-extension moxy-0.1.0.vsix
@@ -36,7 +20,17 @@ You need three things: the `moxy` compiler, the `moxylsp` server, and this exten
 
    or use *Extensions: Install from VSIX...* in the command palette.
 
-The extension starts `moxylsp` from `PATH` when a `.mxy` file opens. If it isn't found you get an error with a shortcut to the setting.
+   To build it yourself instead (needs [Bun](https://bun.sh)):
+
+   ```sh
+   git clone https://github.com/moxylang/editors.git
+   cd editors/vscode
+   bun install
+   bun run package            # builds, then: vsce package --no-dependencies
+   code --install-extension moxy-*.vsix
+   ```
+
+The extension starts `moxylsp` from `PATH` when a Moxy file opens. If it isn't found you get an error with a shortcut to the setting.
 
 ## Settings
 

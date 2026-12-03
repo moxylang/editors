@@ -1,180 +1,177 @@
-; Keywords
+; Moxy on the C grammar. Moxy's own words (match, defer, Result, Ok, ...) parse
+; as identifiers or type names there, so they are picked out by text at the end
+; of this file, where they override the general captures above them.
+
+(identifier) @variable
+
+((identifier) @constant
+  (#match? @constant "^_*[A-Z][A-Z\\d_]*$"))
+
 [
-  "if"
-  "else"
-  "for"
-  "while"
-  "do"
-  "return"
-  "match"
-  "switch"
-  "case"
-  "default"
-  "break"
-  "continue"
-  "goto"
+  "const"
   "enum"
+  "extern"
+  "inline"
+  "sizeof"
+  "static"
   "struct"
-  "union"
   "typedef"
+  "union"
+  "volatile"
+  (storage_class_specifier)
+  (type_qualifier)
 ] @keyword
 
 [
-  "static"
-  "const"
-  "extern"
-  "volatile"
-  "register"
-  "inline"
-  "signed"
-  "unsigned"
-  "sizeof"
-] @keyword.modifier
+  "break"
+  "case"
+  "continue"
+  "default"
+  "do"
+  "else"
+  "for"
+  "goto"
+  "if"
+  "return"
+  "switch"
+  "while"
+] @keyword.control
 
-; Types
 [
-  "void"
-  "int"
-  "float"
-  "double"
-  "char"
-  "bool"
-  "long"
-  "short"
-  "string"
-  "Result"
-  "map"
-] @type.builtin
+  "#define"
+  "#elif"
+  "#else"
+  "#endif"
+  "#if"
+  "#ifdef"
+  "#ifndef"
+  "#include"
+  (preproc_directive)
+] @keyword.preproc @preproc
 
-; Constants
-[
-  "true"
-  "false"
-  "null"
-  "NULL"
-] @constant.builtin
-
-; Result constructors
-[
-  "Ok"
-  "Err"
-] @constructor
-
-; Builtins
-(call_expression
-  function: (identifier) @function.builtin
-  (#eq? @function.builtin "print"))
-
-; Function definitions
-(function_definition
-  declarator: (function_declarator
-    declarator: (identifier) @function))
-
-; Function calls
-(call_expression
-  function: (identifier) @function.call)
-
-; Scoped identifiers (Type::Variant)
-(scoped_identifier
-  scope: (identifier) @type
-  name: (identifier) @constructor)
-
-; Enum definitions
-(enum_specifier
-  name: (type_identifier) @type)
-
-; Type identifiers
-(type_identifier) @type
-
-; Field access (.len, .push, .get, .set, .has)
-(field_expression
-  field: (field_identifier) @property)
-
-; String literals
-(string_literal) @string
-
-; Char literals
-(char_literal) @string.special
-
-; Number literals
-(number_literal) @number
-
-; Comments
-(comment) @comment
-
-; Preprocessor
-(preproc_include) @keyword.import
-(preproc_directive) @keyword.directive
-(system_lib_string) @string.special
-(preproc_def) @keyword.directive
-(preproc_ifdef) @keyword.directive
-(preproc_else) @keyword.directive
-(preproc_endif) @keyword.directive
-
-; Fat arrow
-"=>" @operator
-
-; Scope resolution
-"::" @punctuation.delimiter
-
-; Operators
 [
   "="
+  "+="
+  "-="
+  "*="
+  "/="
+  "%="
+  "&="
+  "|="
+  "^="
+  "<<="
+  ">>="
+  "++"
+  "--"
   "+"
   "-"
   "*"
   "/"
   "%"
+  "~"
+  "&"
+  "|"
+  "^"
+  "<<"
+  ">>"
+  "!"
+  "&&"
+  "||"
   "=="
   "!="
   "<"
   ">"
   "<="
   ">="
-  "&&"
-  "||"
-  "!"
-  "+="
-  "-="
-  "*="
-  "/="
-  "++"
-  "--"
-  "&"
-  "|"
-  "^"
-  "~"
-  "<<"
-  ">>"
   "->"
-  "."
+  "?"
+  ":"
 ] @operator
 
-; Punctuation
 [
-  "("
-  ")"
+  "."
+  ";"
+  ","
+] @punctuation.delimiter
+
+[
   "{"
   "}"
+  "("
+  ")"
   "["
   "]"
 ] @punctuation.bracket
 
 [
-  ","
-  ";"
-  ":"
-] @punctuation.delimiter
+  (string_literal)
+  (system_lib_string)
+  (char_literal)
+] @string
 
-; Moxy's contextual keywords parse as identifiers in the C grammar
+(escape_sequence) @string.escape
+
+(comment) @comment
+
+(number_literal) @number
+
+[
+  (true)
+  (false)
+] @boolean
+
+(null) @constant.builtin
+
+(field_identifier) @property
+
+(statement_identifier) @label
+
+[
+  (type_identifier)
+  (primitive_type)
+  (sized_type_specifier)
+] @type
+
+(call_expression
+  function: (identifier) @function)
+
+(call_expression
+  function: (field_expression
+    field: (field_identifier) @function))
+
+(function_declarator
+  declarator: (identifier) @function)
+
+(preproc_function_def
+  name: (identifier) @function.special)
+
+; Moxy
+
+((identifier) @keyword.control
+  (#any-of? @keyword.control "match" "defer" "await" "in" "parallel" "spawn"))
+
 ((identifier) @keyword
-  (#any-of? @keyword "match" "defer" "await" "in" "namespace" "using" "ref" "weak" "unowned" "strong" "fn" "auto" "parallel" "spawn"))
+  (#any-of? @keyword "namespace" "using" "impl" "interface" "actor" "async" "fn"
+    "ref" "weak" "unowned" "strong" "dyn" "self"))
+
+((type_identifier) @keyword.control
+  (#any-of? @keyword.control "match" "defer" "await" "parallel" "spawn"))
 
 ((type_identifier) @keyword
-  (#any-of? @keyword "ref" "weak" "unowned" "strong" "namespace" "actor"))
+  (#any-of? @keyword "ref" "weak" "unowned" "strong" "namespace" "actor" "impl" "interface"))
 
 ((type_identifier) @type.builtin
   (#any-of? @type.builtin "string" "Result" "Future" "map"))
 
-((identifier) @function.builtin
-  (#any-of? @function.builtin "print" "assert" "panic"))
+((identifier) @type.builtin
+  (#any-of? @type.builtin "string" "Result" "Future" "map"))
+
+((identifier) @constructor
+  (#any-of? @constructor "Ok" "Err" "Some" "None"))
+
+((identifier) @constant.builtin
+  (#eq? @constant.builtin "null"))
+
+(call_expression
+  function: (identifier) @function.builtin
+  (#any-of? @function.builtin "print" "assert" "panic" "eprintln" "readln" "todo" "unreachable"))
